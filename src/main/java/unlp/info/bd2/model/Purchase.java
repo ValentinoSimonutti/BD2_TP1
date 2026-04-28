@@ -1,27 +1,58 @@
 package unlp.info.bd2.model;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import jakarta.persistence.*;
+
+@Entity
 public class Purchase {
 
-    Long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     private String code;
 
     private float totalPrice;
 
+    @Temporal(TemporalType.DATE)  
     private Date date;
 
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "user_id")
     private User user;
 
+    @ManyToOne( fetch = FetchType.EAGER)
+    @JoinColumn(name = "route_id")
     private Route route;
 
+    @OneToOne(mappedBy = "purchase", cascade = CascadeType.ALL , fetch = FetchType.LAZY)
     private Review review;
 
+    @OneToMany(mappedBy = "purchase", cascade = CascadeType.ALL, orphanRemoval=true , fetch = FetchType.LAZY)
     private List<ItemService> itemServiceList;
 
+    public Purchase() {
+        this.itemServiceList = new ArrayList<>();
+    }
 
+    public Purchase(String code, Date date, Route route, User user) {
+        this();
+        this.code = code;
+        this.date = date;
+        this.user = user;
+        this.route = route;
+    }
+
+    public Purchase(String code, Route route, User user) {
+        this();
+        this.code = code;
+        this.user = user;
+        this.route = route;
+        this.date = new Date();
+    }
 
     public Long getId() {
         return id;

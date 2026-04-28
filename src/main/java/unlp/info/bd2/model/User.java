@@ -1,13 +1,23 @@
 package unlp.info.bd2.model;
 
+import jakarta.persistence.*;
+
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+@Entity
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "user_type")
+@DiscriminatorValue("USER")
+@Table(name = "\"User\"")  // ← AGREGÁ ESTA LÍNEA
 public class User {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(unique = true, updatable = false)
     private String username;
 
     private String password;
@@ -22,8 +32,23 @@ public class User {
 
     private boolean active;
 
+    @OneToMany(mappedBy="user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Purchase> purchaseList;
 
+    public User() {
+        this.purchaseList = new ArrayList<>();
+    }
+
+    public User(String username, String password, String name, String email, Date birthdate, String phoneNumber) {
+        this();
+        this.username = username;
+        this.password = password;
+        this.name = name;
+        this.email = email;
+        this.birthdate = birthdate;
+        this.phoneNumber = phoneNumber;
+        this.active = true;
+    }
 
     public Long getId() {
         return id;

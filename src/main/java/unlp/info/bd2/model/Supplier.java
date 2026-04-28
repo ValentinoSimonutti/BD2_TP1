@@ -1,16 +1,34 @@
 package unlp.info.bd2.model;
 
+import java.util.ArrayList;
 import java.util.List;
 
-public class Supplier {
+import jakarta.persistence.*;
 
+@Entity
+public class Supplier {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private String businessName;
 
+    @Column(unique = true)
     private String authorizationNumber;
 
+    @OneToMany(mappedBy="supplier" , cascade = {CascadeType.PERSIST , CascadeType.MERGE} , fetch = FetchType.LAZY)
     private List<Service> services;
+
+    // Constructor para Hibernate (Obligatorio)
+    public Supplier() {
+        this.services = new ArrayList<>();
+    }
+
+    public Supplier(String businessName, String authorizationNumber) {
+        this(); // Llama al constructor vacío para inicializar la lista
+        this.businessName = businessName;
+        this.authorizationNumber = authorizationNumber;
+    }
 
     public Long getId() {
         return id;

@@ -3,8 +3,19 @@ package unlp.info.bd2.model;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Route {
+import jakarta.persistence.Id;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import org.springframework.beans.MutablePropertyValues;
 
+@Entity
+public class Route {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private String name;
@@ -15,11 +26,43 @@ public class Route {
 
     private int maxNumberUsers;
 
+    @ManyToMany
+    @JoinTable(
+            name = "route_stop",
+            joinColumns = @JoinColumn(name = "route_id"),
+            inverseJoinColumns = @JoinColumn(name = "stop_id")
+    )
     private List<Stop> stops;
 
+    @ManyToMany
+    @JoinTable(
+            name="route_driver",
+            joinColumns=@JoinColumn(name="route_id"),
+            inverseJoinColumns=@JoinColumn(name="driver_id")
+    )
     private List<DriverUser> driverList;
 
+    @ManyToMany
+    @JoinTable(
+            name="route_guide",
+            joinColumns=@JoinColumn(name="route_id"),
+            inverseJoinColumns=@JoinColumn(name="guide_id")
+    )
     private List<TourGuideUser> tourGuideList;
+
+    public Route() {
+        this.stops = new ArrayList<>();
+        this.driverList = new ArrayList<>();
+        this.tourGuideList = new ArrayList<>();
+    }
+
+    public Route(String name, float price, float totalKm, int maxNumberUsers) {
+        this();
+        this.name = name;
+        this.price = price;
+        this.totalKm = totalKm;
+        this.maxNumberUsers = maxNumberUsers;
+    }
 
     public Long getId() {
         return id;
@@ -83,6 +126,14 @@ public class Route {
 
     public void setTourGuideList(List<TourGuideUser> tourGuideList) {
         this.tourGuideList = tourGuideList;
+    }
+
+    public void addDriver(DriverUser driverUser){
+        this.driverList.add(driverUser);
+    }
+
+    public void addTourGuide(TourGuideUser tourGuideUser){
+        this.tourGuideList.add(tourGuideUser);
     }
 
 }

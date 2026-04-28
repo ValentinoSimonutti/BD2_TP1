@@ -1,16 +1,30 @@
 package unlp.info.bd2.model;
 
+import jakarta.persistence.*;
 
+@Entity
 public class Review {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private int rating;
 
     private String comment;
 
+    @OneToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "purchase_id", nullable = false)
     private Purchase purchase;
 
+    public Review() {
+
+    }
+
+    public Review(int rating, String comment) {
+        this.rating = rating;
+        this.comment = comment;
+    }
 
     public Long getId() {
         return id;
